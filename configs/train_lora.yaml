@@ -1,0 +1,64 @@
+# Training configuration for LoRA ABSA model
+
+# Model configuration
+model_name: "meta-llama/Llama-2-7b-chat-hf"  # Base model to fine-tune
+lora_r: 16                                    # LoRA rank
+lora_alpha: 32                               # LoRA alpha
+lora_dropout: 0.1                            # LoRA dropout
+lora_target_modules:                         # Target modules for LoRA
+  - "q_proj"
+  - "v_proj"
+  - "k_proj"
+  - "o_proj"
+use_4bit: true                               # Use 4-bit quantization
+use_flash_attention: false                   # Use FlashAttention (if available)
+
+# Data configuration
+data_path: "data/sample/reviews.jsonl"       # Path to training data
+splits_path: "data/sample/splits.json"       # Path to data splits
+max_length: 512                              # Maximum sequence length
+instruction_format: "alpaca"                 # Instruction format (alpaca/instruction)
+
+# Training configuration
+output_dir: "outputs/models/lora_absa"       # Output directory for model
+num_train_epochs: 3                          # Number of training epochs
+per_device_train_batch_size: 4               # Training batch size per device
+per_device_eval_batch_size: 8                # Evaluation batch size per device
+gradient_accumulation_steps: 4               # Gradient accumulation steps
+learning_rate: 0.0002                        # Learning rate
+weight_decay: 0.01                           # Weight decay
+warmup_ratio: 0.1                            # Warmup ratio
+max_grad_norm: 1.0                           # Max gradient norm
+
+# Evaluation configuration
+evaluation_strategy: "steps"                 # Evaluation strategy
+eval_steps: 100                              # Evaluation steps
+save_strategy: "steps"                       # Save strategy
+save_steps: 100                              # Save steps
+save_total_limit: 3                          # Maximum checkpoints to keep
+load_best_model_at_end: true                 # Load best model at end
+metric_for_best_model: "eval_loss"           # Metric for best model selection
+
+# Logging configuration
+logging_steps: 10                            # Logging steps
+report_to: "none"                            # Reporting (none/wandb)
+run_name: "lora_absa_llama2"                 # Run name for logging
+
+# Generation configuration for evaluation
+generation_config:
+  max_new_tokens: 256                        # Maximum new tokens to generate
+  temperature: 0.7                           # Temperature for sampling
+  top_p: 0.9                                 # Top-p for nucleus sampling
+  do_sample: true                            # Enable sampling
+  repetition_penalty: 1.1                   # Repetition penalty
+
+# Misc configuration
+seed: 42                                     # Random seed
+fp16: true                                   # Use mixed precision
+dataloader_num_workers: 4                    # Number of dataloader workers
+remove_unused_columns: false                # Keep all columns
+
+# Target metrics (for reference)
+target_metrics:
+  attribute_f1: 0.867                        # Target F1 for attribute extraction
+  sentiment_accuracy: 0.893                 # Target accuracy for sentiment classification

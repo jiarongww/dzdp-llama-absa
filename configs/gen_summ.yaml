@@ -1,0 +1,53 @@
+# Configuration for summarization pipeline
+
+# Model paths
+model_path: "outputs/models/lora_absa"                    # Path to trained ABSA model
+model_config_path: "configs/train_lora.yaml"              # Path to model config
+usefulness_model_path: "outputs/models/usefulness.pkl"    # Path to usefulness scorer
+
+# Data configuration
+data_path: "data/sample/reviews.jsonl"                    # Path to review data
+splits_path: "data/sample/splits.json"                    # Path to data splits
+
+# Generation configuration for LLM
+generation_config:
+  max_new_tokens: 256                                      # Maximum tokens to generate
+  temperature: 0.7                                         # Temperature for sampling
+  top_p: 0.9                                              # Top-p for nucleus sampling
+  do_sample: true                                          # Enable sampling
+  repetition_penalty: 1.1                                 # Repetition penalty
+
+# TextRank configuration
+textrank_config:
+  sentence_model: "paraphrase-multilingual-MiniLM-L12-v2" # Sentence embedding model
+  alpha: 0.7                                              # Weight for importance vs usefulness
+  damping: 0.85                                           # PageRank damping factor
+  max_iterations: 100                                      # Max PageRank iterations
+  convergence_threshold: 0.0001                           # PageRank convergence threshold
+  min_sentence_length: 10                                 # Minimum sentence length
+  max_sentence_length: 200                                # Maximum sentence length
+  max_sentences: 8                                        # Max sentences for extractive summary
+  max_length: 400                                         # Max length for extractive summary
+
+# Summary configuration
+max_sentences: 5                                          # Max sentences in final summary
+max_length: 300                                           # Max length of final summary
+min_reviews_per_restaurant: 3                             # Min reviews to summarize restaurant
+
+# Aspects to focus on
+aspects:
+  - "菜品"                                                 # Food
+  - "环境"                                                 # Environment
+  - "服务"                                                 # Service
+  - "价格"                                                 # Price
+  - "位置"                                                 # Location
+
+# Output configuration
+output_dir: "outputs/reports"                             # Output directory
+save_individual_summaries: true                           # Save individual restaurant summaries
+save_combined_report: true                                # Save combined report
+
+# Quality thresholds (for reference)
+quality_targets:
+  rouge_l_improvement: 0.078                              # Target ROUGE-L improvement over baseline
+  usefulness_uplift: 0.15                                # Target usefulness score uplift
